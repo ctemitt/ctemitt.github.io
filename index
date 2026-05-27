@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>İSB Doküman Sistemi</title>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <style>
+
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { background: #000; }
+
+body {
+  font-family: 'Share Tech Mono', 'Courier New', monospace;
+  background: #000;
+  color: #dc2626;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: #000; }
+::-webkit-scrollbar-thumb { background: #7f1d1d; border-radius: 2px; }
+
+#uyari {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  cursor: pointer;
+}
+#uyari::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(220,38,38,0.015) 2px,
+    rgba(220,38,38,0.015) 4px
+  );
+  pointer-events: none;
+}
+#uyari .uyari-kutu {
+  max-width: 620px;
+  text-align: center;
+  padding: 2rem;
+  position: relative;
+}
+#uyari .uyari-ikon {
+  color: #dc2626;
+  margin-bottom: 1.5rem;
+}
+#uyari h2 {
+  color: #dc2626;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 2.4rem;
+  letter-spacing: 10px;
+  margin-bottom: 1.5rem;
+  font-weight: 700;
+  text-shadow: 0 0 20px rgba(220,38,38,0.4);
+}
+#uyari .uyari-yazi {
+  color: #9ca3af;
+  font-size: 1rem;
+  line-height: 1.8;
+  margin-bottom: 1.5rem;
+}
+#uyari .divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #1a0a0a, transparent);
+  margin: 1.5rem 0;
+}
+#uyari .uyari-baslik {
+  color: #dc2626;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  letter-spacing: 4px;
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+}
+#uyari .alt-uyari {
+  color: #ef4444;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+#uyari .sistem-notu {
+  margin-top: 2.5rem;
+  color: #4b5563;
+  font-size: 0.75rem;
+  font-style: italic;
+  border: none;
+  padding: 1rem;
+  background: #000;
+  text-align: left;
+}
+#uyari .atim {
+  animation: pulse 2s infinite;
+  margin-top: 2.5rem;
+  color: #374151;
+  font-size: 0.8rem;
+}
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+
+header {
+  border-bottom: 1px solid #3f0808;
+  background: rgba(3,3,3,0.97);
+  padding: 0.75rem 1.25rem;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(8px);
+}
+header::after {
+  content: '';
+  display: block;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #7f1d1d 30%, #7f1d1d 70%, transparent);
+  margin-top: 0.75rem;
+}
+header .konteyner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+header .logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+header .logo svg {
+  width: 2rem;
+  height: 2rem;
+  stroke: #dc2626;
+  fill: none;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 6px rgba(220,38,38,0.5));
+}
+header h1 {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #dc2626;
+}
+header .sub {
+  font-size: 0.65rem;
+  color: #4b5563;
+  letter-spacing: 1px;
+}
+header .time {
+  text-align: right;
+  font-size: 0.75rem;
+}
+header .time .gri { color: #4b5563; }
+
+main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.afiş {
+  text-align: center;
+  margin-bottom: 2rem;
+  opacity: 0;
+}
+.afiş.goster { animation: fadeIn 0.5s forwards; }
+.afiş .damga {
+  display: inline-block;
+  border: 1px solid #b91c1c;
+  color: #dc2626;
+  padding: 0.6rem 1.5rem;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  background: rgba(127,29,29,0.08);
+  box-shadow: 0 0 20px rgba(220,38,38,0.1), inset 0 0 20px rgba(220,38,38,0.03);
+}
+.afiş .alt-yazi {
+  color: #7f1d1d;
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+  letter-spacing: 2px;
+}
+
+.kart {
+  border: 1px solid #3f0808;
+  background: #070709;
+  margin-bottom: 1.25rem;
+  opacity: 0;
+  position: relative;
+  overflow: hidden;
+}
+.kart::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #7f1d1d 50%, transparent);
+}
+.kart.goster { animation: fadeIn 0.5s forwards; }
+
+.kart-baslik {
+  border-bottom: 1px solid #3f0808;
+  padding: 0.875rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(127,29,29,0.05);
+}
+.kart-baslik h3 {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #ef4444;
+}
+.kart-govde {
+  padding: 1.25rem 1.5rem;
+}
+.kart p {
+  color: #9ca3af;
+  line-height: 1.7;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+}
+.kart p:last-child { margin-bottom: 0; }
+.kart ul {
+  margin-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+.kart li {
+  color: #9ca3af;
+  line-height: 1.6;
+  margin-bottom: 0.4rem;
+  font-size: 0.9rem;
+}
+.kart .kirmizi { color: #dc2626; font-weight: bold; }
+.kart .sansurlenmis {
+  background: #dc2626;
+  color: #000;
+  padding: 0.1rem 0.4rem;
+  font-weight: bold;
+}
+
+.kart .note {
+  border-left: 3px solid #b91c1c;
+  padding: 0.875rem 1rem;
+  background: #0f0f12;
+  margin-top: 1rem;
+}
+.kart .not-baslik {
+  color: #dc2626;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 0.4rem;
+}
+
+.rutbe-liste {
+  list-style: none;
+  margin-left: 0 !important;
+}
+.rutbe-liste li {
+  padding: 0.5rem 1rem;
+  border: 1px solid #3f0808;
+  margin-bottom: 0.4rem;
+  background: #0f0f12;
+  color: #9ca3af !important;
+  font-size: 0.9rem;
+}
+.rutbe-liste li::before {
+  content: "▸";
+  color: #dc2626;
+  margin-right: 0.5rem;
+}
+
+.alt-kart {
+  border: 1px solid #3f0808;
+  background: #0f0f12;
+  padding: 1rem;
+  margin-bottom: 0.875rem;
+}
+.alt-kart h4 {
+  color: #dc2626;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  letter-spacing: 1px;
+  margin-bottom: 0.4rem;
+}
+.alt-kart p { color: #6b7280; font-size: 0.875rem; margin: 0; }
+
+.rozet {
+  display: inline-block;
+  border: 1px solid #7f1d1d;
+  color: #dc2626;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+  margin-bottom: 0.5rem;
+  background: rgba(127,29,29,0.1);
+}
+
+.uyari-kutu {
+  background: #0f0f12;
+  border: 1px solid #991b1b;
+  border-left: 3px solid #dc2626;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+.uyari-baslik {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+.uyari-baslik svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  stroke: #dc2626;
+  fill: none;
+  stroke-width: 2;
+}
+.uyari-kutu p { font-size: 0.875rem; }
+
+.sansurlenmis {
+  background: #dc2626;
+  color: #000;
+  padding: 0.1rem 0.4rem;
+  font-weight: bold;
+}
+
+.protokol {
+  border: 1px solid #3f0808;
+  background: #070709;
+  padding: 1rem;
+  margin-bottom: 0.875rem;
+  display: flex;
+  gap: 1rem;
+  opacity: 0;
+  position: relative;
+  overflow: hidden;
+}
+.protokol::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #7f1d1d 50%, transparent);
+}
+.protokol.goster { animation: fadeIn 0.5s forwards; }
+.protokol-ikon {
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid #3f0808;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(127,29,29,0.05);
+}
+.protokol-ikon.kritik { border-color: #b91c1c; background: rgba(153,27,27,0.15); }
+.protokol-ikon.yuksek { border-color: #991b1b; background: rgba(127,29,29,0.12); }
+.protokol-ikon svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  stroke: #dc2626;
+  fill: none;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 4px rgba(220,38,38,0.3));
+}
+.protokol-icerik h4 {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  margin-bottom: 0.25rem;
+}
+.protokol-icerik .etiket {
+  display: inline-block;
+  background: #0f0f12;
+  border: 1px solid #3f0808;
+  color: #dc2626;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.7rem;
+  margin-right: 0.4rem;
+  letter-spacing: 1px;
+}
+.protokol-icerik p {
+  color: #6b7280;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  margin-top: 0.4rem;
+}
+
+.ana-cizgi {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #7f1d1d, transparent);
+  margin: 2rem 0;
+}
+
+.footer {
+  text-align: center;
+  padding: 2rem;
+  opacity: 0;
+}
+.footer.goster { animation: fadeIn 0.5s forwards; }
+.footer-kutu {
+  display: inline-block;
+  border: 1px solid #7f1d1d;
+  padding: 1.5rem 2rem;
+  margin-bottom: 1.5rem;
+  background: rgba(127,29,29,0.04);
+  min-width: 300px;
+}
+.footer-kutu p { margin-bottom: 0.5rem; }
+.footer .krediler {
+  color: #374151;
+  font-size: 0.75rem;
+}
+.footer .krediler p { margin-bottom: 0.25rem; }
+.footer .takim {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.footer .takim-uye { text-align: center; }
+.footer .takim-uye .etiket {
+  color: #4b5563;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+.footer .takim-uye .isim {
+  color: #dc2626;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.footer .konum { color: #7f1d1d; margin-top: 1rem; font-size: 0.8rem; }
+
+@keyframes fadeIn { to { opacity: 1; } }
+
+@media (max-width: 768px) {
+  header h1 { font-size: 0.875rem; }
+  header .sub { font-size: 0.6rem; }
+  .afiş .damga { font-size: 1rem; padding: 0.5rem 1rem; }
+  .footer .takim { gap: 1rem; }
+  #uyari h2 { font-size: 1.5rem; letter-spacing: 5px; }
+  #uyari .uyari-kutu { padding: 1rem; }
+  .protokol { flex-direction: column; }
+}
+
+    .geri-buton {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: #4b5563;
+      font-size: 0.7rem;
+      letter-spacing: 1px;
+      text-decoration: none;
+      padding: 0.3rem 0.6rem;
+      border: 1px solid #1f0505;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .geri-buton:hover { color: #dc2626; border-color: #7f1d1d; }
+
+  
+#uyari, #uyari *, #uyari *::before, #uyari *::after { border: none !important; outline: none !important; box-shadow: none !important; }
+</style>
+</head>
+<body>
+  <div id="uyari" onclick="dismissWarning()">
+    <div class="uyari-kutu">
+      <div class="uyari-ikon">
+        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <circle cx="12" cy="17" r="0.5" fill="#dc2626"/>
+        </svg>
+      </div>
+      <h2>GİZLİ BELGE UYARISI</h2>
+      <p class="uyari-yazi">Bu döküman'ın herhangi bir şekilde yetkisi olmayan kişilere gösterilmesi veya varlığından haberdar edilmesi kesinlikle yasaktır.</p>
+      
+      <div class="divider"></div>
+      
+      <div class="uyari-baslik">DİKKAT: İZLENİYORSUNUZ</div>
+      <p class="alt-uyari">Bu kuralları çiğneyen personel olabilecek en ağır cezalar ile karşı karşıya kalacaktır.</p>
+      
+      <div class="sistem-notu">
+        SİSTEM MESAJI: Girişiniz süpervize ediliyor. IP adresiniz, cihaz kimliğiniz ve coğrafi konumunuz [SECURITY_LOG_#<span id="kayit-id">...</span>] kapsamında kayıt altına alınmıştır. Her türlü yetkisiz işlemde sistem otomatik olarak yetkilileri bilgilendirecektir.
+      </div>
+
+      <p class="atim">Devam etmek için herhangi bir yere tıklayın</p>
+    </div>
+  </div>
+
+  <header>
+    <div class="konteyner">
+      <div class="logo">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <div>
+          <h1>İSTİHBARAT SAHA BİRİMİ</h1>
+          <p class="sub">MİLLİ İSTİHBARAT TEŞKİLATI</p>
+        </div>
+      </div>
+      <a href="index.html" class="geri-buton">◂ ANA SAYFA</a>
+      <div class="time">
+        <p id="saat">--</p>
+        <p class="gri">SİSTEM AKTİF</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="afiş" id="afiş">
+      <div class="damga">GİZLİ - SAHA PERSONELİNE ÖZEL</div>
+      <p class="alt-yazi">YETKİSİZ ERİŞİM İHANET KAPSAMINDA DEĞERLENDİRİLECEKTİR</p>
+    </div>
+
+    <div class="kart" id="card1">
+      <div class="kart-baslik" style="justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <span class="rozet">DOSYA NO: 69-A/İSB-31</span>
+          <h3 style="font-size:1.5rem;">İSTİHBARAT SAHA BİRİMİ (İSB) DÖKÜMANI VE PROTOKOLLERİ</h3>
+        </div>
+        <div style="text-align:right;color:#9ca3af;font-size:0.875rem;">
+          <p>TARİH: Mart 30, 2026</p>
+          <p class="kirmizi">ALICI: SADECE SAHA PERSONELİ</p>
+        </div>
+      </div>
+      <div class="kart-govde">
+        <div class="uyari-kutu">
+          <div class="uyari-baslik">
+            <svg viewBox="0 0 24 24">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span class="kirmizi">DİKKAT</span>
+          </div>
+          <p style="margin:0;">Bu belgeyi okuduktan sonra içeriğini zihninize kazıyın. Bu dokümanın yetkisiz kişilerin eline geçmesi, <span class="sansurlenmis">SANSÜRLENMİŞ</span> branşıına ihanet kapsamında değerlendirilecektir.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="kart" id="card2">
+      <div class="kart-baslik">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2">
+          <polyline points="4 17 10 11 4 5"/>
+          <line x1="12" y1="19" x2="20" y2="19"/>
+        </svg>
+        <h3>1. GİRİŞ VE DOKTRİN</h3>
+      </div>
+      <div class="kart-govde">
+        <p>Milli İstihbarat Teşkilatı, İstihbarat Saha Birimi (İSB) dokümanına hoş geldiniz. Bugünden itibaren siz, cezaevinin görünmez eli, duyan kulağı ve gerektiğinde infazcısısınız.</p>
+        <p>Geçmişiniz silindi, adınız bir kod numarasına dönüştü. Saha operasyonlarında başarının tek anahtarı, varlığınızın hiçbir zaman hissedilmemesidir.</p>
+        <p class="kirmizi">Biz gizlice savaşırız ki, personeller ve siviller huzurla yaşayabilsin.</p>
+      </div>
+    </div>
+
+    <div class="kart" id="card3">
+      <div class="kart-baslik">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+          <polyline points="10 9 9 9 8 9"/>
+        </svg>
+        <h3>2. TEMEL KURALLAR</h3>
+      </div>
+      <div class="kart-govde">
+        <div style="border-left:4px solid #b91c1c;padding:1rem;background:#18181b;">
+          <p class="kirmizi" style="margin:0;">Temel kurallara uymayan herkes neler olacağını bilir değil mi?</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="protokol" id="p1">
+      <div class="protokol-ikon kritik">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/>
+          <circle cx="12" cy="12" r="6"/>
+          <circle cx="12" cy="12" r="2"/>
+        </svg>
+      </div>
+      <div class="protokol-icerik">
+        <span class="etiket">PROTOKOL -666</span>
+        <h4>Silah Kullanımı Ve İnfaz Önceliği</h4>
+        <p>İnfaz önceliği yakında Acil Müdahale Timi (AMT) Personeli varsa o personele bırakılır. Hayati tehlikeniz olduğu zaman infaz yetkiniz VARDIR. Silah kullanımı abartılı OLMAMALIDIR.</p>
+      </div>
+    </div>
+
+    <div class="protokol" id="p2">
+      <div class="protokol-ikon yuksek">
+        <svg viewBox="0 0 24 24">
+          <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+          <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+          <circle cx="12" cy="12" r="2"/>
+          <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+          <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19.1"/>
+        </svg>
+      </div>
+      <div class="protokol-icerik">
+        <span class="etiket">PROTOKOL -22</span>
+        <h4>İletişim Disiplini</h4>
+        <p>Bütün ajanlar ile iletişim, yalnızca size verilen şifreli telsiz üzerinden yapılacaktır.</p>
+      </div>
+    </div>
+
+    <div class="protokol" id="p3">
+      <div class="protokol-ikon">
+        <svg viewBox="0 0 24 24">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </div>
+      <div class="protokol-icerik">
+        <span class="etiket">PROTOKOL -33</span>
+        <h4>Gözlem ve Raporlama</h4>
+        <p>Bir saha ajanının birincil görevi bilgi toplamaktır. Yorum gerekmedikçe yapmayın. Sadece gerçeği, gördüklerinizi ve duyduklarınızı gerekli yerlere iletin.</p>
+      </div>
+    </div>
+
+    <div class="protokol" id="p4">
+      <div class="protokol-ikon">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <div class="protokol-icerik">
+        <span class="etiket">PROTOKOL -44</span>
+        <h4>Güvenli Silah Kullanımı</h4>
+        <p>Gerekmedikçe silahınızı sakladığınız yerden çıkarmayın. Çıkarırsanız ortada bir tehtit yoksa kesinlikle silahı DOĞRULTMAYINIZ.</p>
+      </div>
+    </div>
+
+    <div class="protokol" id="p5">
+      <div class="protokol-ikon">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <div class="protokol-icerik">
+        <span class="etiket">PROTOKOL -55</span>
+        <h4>Personellerle İlişki</h4>
+        <p>İSB personeli, kesinlikle bir personeli infaz edemez.</p>
+      </div>
+    </div>
+
+    <div class="protokol" id="p6">
+      <div class="protokol-ikon">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <div class="protokol-icerik">
+        <span class="etiket">PROTOKOL -66</span>
+        <h4>Ayrıcalık Kısıtlaması</h4>
+        <p>Gateout (00101) eşyası sadece base bölgesinden çıkmak için kullanılmalıdır. Kötüye kullanımda (hızlı seyehat, çatışmadan kaçış vb.) neler olacağını bilmek istemezsiniz.</p>
+      </div>
+    </div>
+
+    <div class="protokol" id="p7">
+      <div class="protokol-ikon yuksek">
+        <svg viewBox="0 0 24 24">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+      <div class="protokol-icerik">
+        <span class="etiket">PROTOKOL -77</span>
+        <h4>Acil Müdahale Timi</h4>
+        <p>İSB personeli, yanında Acil Müdahale Timi (AMT) personeli bulunuyorsa infaz gibi işlemleri o personele bırakmalıdır. Kendini tehlikeli durumlara sokmamalıdır.</p>
+      </div>
+    </div>
+
+    <div class="kart" id="card4">
+      <div class="kart-baslik">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <circle cx="12" cy="12" r="6"/>
+          <circle cx="12" cy="12" r="2"/>
+        </svg>
+        <h3>3. OPERASYONEL PROTOKOLLER</h3>
+      </div>
+      <div class="kart-govde">
+        <p style="margin-bottom:1.5rem;">Sahadaki inisiyatifiniz, teşkilatın belirlediği kırmızı çizgilerle sınırlıdır.</p>
+        <div class="alt-kart">
+          <h4>Gizlilik Esastır</h4>
+          <p>İSB personeli, kesinlikle görevdeyken kimliğini açıklayamaz ve kimliğini belli edici hareketler yapamaz.</p>
+        </div>
+        <div class="alt-kart">
+          <h4>İz Kaybettirme (Anti-Takip)</h4>
+          <p>Sahadayken her zaman izlendiğinizi varsayın. Sizi kimsenin takip etmediğinden Emin Olun.</p>
+        </div>
+        <div class="alt-kart">
+          <h4>Sıfır Temas</h4>
+          <p>İSB personeli, birincil olarak "Sıfır Temas" prensibiyle çalışır ve temastan kaçınır. Temasa girmemeye özen gösterilmelidir.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="kart" id="card5">
+      <div class="kart-baslik">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <line x1="19" y1="8" x2="19" y2="14"/>
+          <line x1="22" y1="11" x2="16" y2="11"/>
+        </svg>
+        <h3>5. ALIMLAR</h3>
+      </div>
+      <div class="kart-govde">
+        <p>İSB biriminin alımının yapılıp yapılmayacağını <span class="kirmizi">CLASSIFIED</span> rütbesindeki personeller belirler. O rütbedeki personel sayısı ne kadar fazla ise İSB biriminin alımı ona göre nadiren veyahut sık sık yapılır.</p>
+        <p>Her birimin alımını birim içersindeki en üst rütbeye ve yetkiye sahip personel yapabilir. Birimin alımının yapılıp yapılmayacağı her ne kadar <span class="kirmizi">CLASSIFIED</span> rütbesine bağlı olsa da son kararı Komutan ve Komutan Yardımcısı verir.</p>
+      </div>
+    </div>
+
+    <div class="ana-cizgi"></div>
+
+    <div class="footer" id="footer">
+      <div class="footer-kutu">
+        <p class="kirmizi" style="font-size:1.25rem;font-weight:bold;">[BELGE SONU]</p>
+        <div style="height:1px;background:#7f1d1d;margin:1rem 0;"></div>
+        <p style="color:#9ca3af;font-size:0.875rem;">Onaylayan: <span class="kirmizi">İSB Komutanı İstihbarat Ebed Müddet</span></p>
+        <p style="color:#9ca3af;font-size:0.75rem;">document by: lastreaq</p>
+        <p style="color:#9ca3af;font-size:0.75rem;">coding by: exo</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('saat').textContent = now.toLocaleString('tr-TR', {
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    document.getElementById('kayit-id').textContent = Math.random().toString(36).substring(2, 12).toUpperCase();
+
+    function dismissWarning() {
+      const w = document.getElementById('uyari');
+      w.style.display = 'none';
+      ['afiş','card1','card2','card3','p1','p2','p3','p4','p5','p6','p7','card4','card5','footer'].forEach((id, i) => {
+        setTimeout(() => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          void el.offsetHeight;
+          el.classList.add('goster');
+        }, i * 100);
+      });
+    }
+  </script>
+</body>
+</html>
